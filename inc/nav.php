@@ -366,6 +366,8 @@ add_action( 'save_post', 'cb_peoplesafe2027_nav_flush' );
 add_action( 'deleted_post', 'cb_peoplesafe2027_nav_flush' );
 add_action( 'trashed_post', 'cb_peoplesafe2027_nav_flush' );
 add_action( 'untrashed_post', 'cb_peoplesafe2027_nav_flush' );
+// Post Types Order saves a drag-and-drop reorder straight to the database, with no save_post, so it needs its own hook.
+add_action( 'PTO/order_update_complete', 'cb_peoplesafe2027_nav_flush' );
 
 /**
  * The header navigation for the current region, as three pieces of HTML: the
