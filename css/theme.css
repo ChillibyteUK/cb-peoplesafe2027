@@ -8136,82 +8136,114 @@ a.caption-slider__card:hover {
 
 /* --- src/blocks/top-tabs.css --- */
 /*
- * Top tabs. From lg up, the pills sit in one row (one column each) with the open
- * tab's panel below, spanning the row. Below lg the pills stack, each panel
- * directly under its pill, and a chevron shows.
+ * Top tabs. A row of round icon buttons, one column each, joined by a line, with
+ * the open tab's panel below, spanning the row. Only the open tab's name shows.
  */
 
 .top-tabs {
 	padding-block: var(--block-padding);
+	background-color: color-mix(in srgb, var(--col-grey-300) 14%, var(--col-white));
 }
 
 .top-tabs__grid {
+	--tab-size: 3.25rem; /* the open tab's circle; the others are two thirds of it */
 	display: grid;
-	gap: var(--space-3);
+	grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+	row-gap: var(--space-5);
+}
+
+/* The line, from the centre of the first circle to the centre of the last. */
+.top-tabs__grid::before {
+	content: "";
+	grid-column: 1 / -1;
+	grid-row: 1;
+	align-self: start;
+	height: 1px;
+	margin-block-start: calc(var(--tab-size) / 2);
+	margin-inline: calc(50% / var(--tabs));
+	background-color: color-mix(in srgb, var(--col-navy-400) 55%, var(--col-white));
 }
 
 .top-tabs__pill {
+	position: relative;
 	display: flex;
+	flex-direction: column;
+	grid-column: var(--i);
+	grid-row: 1;
 	align-items: center;
-	gap: var(--space-3);
-	width: 100%;
-	padding: var(--space-2);
-	border: var(--card-border);
-	border-radius: var(--radius-card);
-	background-color: var(--col-white);
-	color: inherit;
+	align-self: start;
+	gap: var(--space-2);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--col-navy-400);
 	font: inherit;
-	text-align: start;
+	text-align: center;
 	cursor: pointer;
-	transition:
-		border-color var(--transition),
-		background-color var(--transition);
-}
-
-.top-tabs__pill:hover {
-	background-color: var(--col-orange-200);
-}
-
-/* Selected: a 2px orange border; the padding gives up 1px so the pill does not change size. */
-.top-tabs__pill.is-active {
-	padding: calc(var(--space-2) - 1px);
-	border: 2px solid var(--col-orange-500);
-	background-color: var(--col-orange-200);
 }
 
 .top-tabs__icon {
+	--tab-colour: var(--col-navy-400);
 	display: grid;
 	flex: none;
 	place-content: center;
-	width: 3.6rem;
-	aspect-ratio: 1;
-	border-radius: 100vw;
-	background-color: color-mix(in srgb, var(--col-orange-400), var(--col-white) 90%);
+	width: var(--tab-size);
+	height: var(--tab-size);
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: var(--radius-circle);
+	background-color: var(--tab-colour);
+	scale: 0.667;
+	transition:
+		scale var(--transition),
+		background-color var(--transition);
 }
 
+/*
+ * Draws any icon white on the circle: dark and coloured parts turn white, and
+ * light parts (such as the pale disc some icons come with) drop out.
+ */
 .top-tabs__icon img {
 	display: block;
-	width: 2rem;
-	height: 2rem;
+	width: var(--tab-size);
+	height: var(--tab-size);
 	object-fit: contain;
+	filter: grayscale(1) brightness(0.6) contrast(12) invert(1);
+	mix-blend-mode: screen;
+}
+
+.top-tabs__pill:hover .top-tabs__icon,
+.top-tabs__pill.is-active .top-tabs__icon {
+	--tab-colour: color-mix(in srgb, var(--col-blue-400) 45%, #4a6fa5);
+}
+
+.top-tabs__pill.is-active .top-tabs__icon {
+	scale: 1;
+}
+
+.top-tabs__pill:focus-visible {
+	outline: none;
+}
+
+.top-tabs__pill:focus-visible .top-tabs__icon {
+	outline: 2px solid var(--col-orange-500);
+	outline-offset: 3px;
 }
 
 .top-tabs__pill-title {
-	flex: 1;
-	font-size: var(--fs-h5);
+	font-size: var(--fs-tiny);
 	font-weight: var(--fw-bold);
+	line-height: 1.3;
 }
 
-.top-tabs__chevron {
-	flex: none;
-	width: 1.25rem;
-	height: 1.25rem;
-	margin-inline-end: var(--space-2);
-	transition: transform var(--transition);
-}
-
-.top-tabs__pill.is-active .top-tabs__chevron {
-	transform: rotate(180deg);
+/* Hidden to the eye, still the button's name for screen readers. */
+.top-tabs__pill:not(.is-active) .top-tabs__pill-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .top-tabs__panel[hidden] {
@@ -8220,24 +8252,53 @@ a.caption-slider__card:hover {
 
 .top-tabs__panel {
 	display: grid;
+	grid-column: 1 / -1;
+	grid-row: 2;
 	gap: var(--space-4);
 	align-items: center;
 	animation: top-tabs-fade var(--transition-slow) ease-in-out;
 }
 
+/* The image stands on a soft gradient card that it overlaps top and bottom. */
+.top-tabs__image {
+	position: relative;
+	isolation: isolate;
+	width: 100%;
+	max-width: 20rem;
+	margin-inline: auto;
+}
+
+.top-tabs__image::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 9% 0;
+	border-radius: var(--radius-card);
+	background: linear-gradient(105deg, color-mix(in srgb, var(--col-teal-400) 28%, var(--col-white)), var(--col-white) 50%, color-mix(in srgb, var(--col-blue-400) 28%, var(--col-white)));
+}
+
 .top-tabs__image img {
 	display: block;
-	width: 100%;
-	max-width: 24rem;
+	width: auto;
+	max-width: 100%;
+	max-height: 28rem;
 	height: auto;
 	margin-inline: auto;
 }
 
 .top-tabs__pretitle {
 	margin-bottom: var(--space-2);
-	color: var(--col-orange-400);
-	font-size: var(--fs-small);
+	color: var(--col-blue-400);
+	font-size: var(--fs-base);
 	font-weight: var(--fw-bold);
+}
+
+.top-tabs__title {
+	font-size: var(--fs-title-md);
+}
+
+.top-tabs__content .button--outline {
+	color: var(--col-orange-400);
 }
 
 .top-tabs__content > :last-child {
@@ -8259,38 +8320,23 @@ a.caption-slider__card:hover {
 		animation: none;
 	}
 
-	.top-tabs__chevron,
-	.top-tabs__pill {
+	.top-tabs__icon {
 		transition: none;
 	}
 }
 
-@media (min-width: 992px) {
+@media (min-width: 768px) {
 	.top-tabs__grid {
-		grid-template-columns: repeat(var(--tabs), 1fr);
-		row-gap: var(--space-5);
+		--tab-size: 4.5rem;
 	}
 
-	.top-tabs__pill {
-		flex-direction: column;
-		gap: var(--space-2);
-		text-align: center;
-	}
-
-	.top-tabs__chevron {
-		display: none;
-	}
-
-	.top-tabs__pill {
-		grid-column: var(--i);
-		grid-row: 1;
+	.top-tabs__pill-title {
+		font-size: var(--fs-small);
 	}
 
 	.top-tabs__panel {
-		grid-column: 1 / -1;
-		grid-row: 2;
-		grid-template-columns: 1fr 2fr;
-		gap: var(--space-5);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--space-6);
 	}
 }
 

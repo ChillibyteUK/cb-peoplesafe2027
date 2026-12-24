@@ -2,9 +2,9 @@
 /**
  * Block template for Top tabs.
  *
- * Buttons (the pills) along the top and one panel per tab. src/js/top-tabs.js
- * shows the open panel. Without JavaScript the first panel shows. Below lg the
- * pills stack with each panel directly under its pill.
+ * A row of round icon buttons joined by a line, and one panel per tab. Only the
+ * open tab's name shows. src/js/top-tabs.js shows the open panel. Without
+ * JavaScript the first panel shows.
  *
  * @package cb-peoplesafe2027
  */
@@ -42,11 +42,14 @@ $cb_wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'top-ta
 				$cb_text    = ! empty( $cb_tab['content'] ) ? cb_peoplesafe2027_rich_paragraphs( $cb_tab['content'] ) : '';
 				?>
 				<button type="button" class="top-tabs__pill<?php echo $cb_active ? ' is-active' : ''; ?>" style="--i: <?php echo (int) ( $cb_index + 1 ); ?>" aria-expanded="<?php echo $cb_active ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr( $cb_id ); ?>">
-					<?php if ( $cb_icon ) { ?>
-						<span class="top-tabs__icon"><?php echo wp_get_attachment_image( $cb_icon, 'medium', false, array( 'alt' => '', 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-					<?php } ?>
+					<span class="top-tabs__icon">
+						<?php
+						if ( $cb_icon ) {
+							echo wp_get_attachment_image( $cb_icon, 'medium', false, array( 'alt' => '', 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						}
+						?>
+					</span>
 					<span class="top-tabs__pill-title"><?php echo esc_html( $cb_tab['title'] ); ?></span>
-					<svg class="top-tabs__chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
 				</button>
 				<div class="top-tabs__panel<?php echo $cb_active ? ' is-active' : ''; ?>" id="<?php echo esc_attr( $cb_id ); ?>" role="region" aria-label="<?php echo esc_attr( $cb_tab['title'] ); ?>"<?php echo $cb_active ? '' : ' hidden'; ?>>
 					<?php if ( $cb_image ) { ?>
