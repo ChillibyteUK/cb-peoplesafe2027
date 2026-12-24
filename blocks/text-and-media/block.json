@@ -4,9 +4,11 @@
 	"name": "cb-peoplesafe2027/text-and-media",
 	"title": "Text and media",
 	"category": "cb-peoplesafe2027",
-	"description": "Text beside an image or a video, with an optional pre-title, buttons, text under the video and a video transcript.",
+	"description": "Text beside an image or a video, with an optional pre-title, buttons, text under the video and a video transcript. Or an icon grid beside the media, under a full-width title and buttons.",
 	"icon": "align-pull-left",
 	"attributes": {
+		"layout": { "type": "string", "default": "standard" },
+		"gridItems": { "type": "array", "default": [] },
 		"preTitle": { "type": "string", "default": "" },
 		"title": { "type": "string", "default": "" },
 		"buttons": { "type": "array", "default": [] },

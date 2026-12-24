@@ -7837,6 +7837,131 @@ a.caption-slider__card:hover {
 	max-width: none;
 }
 
+/*
+ * Icon grid layout: title and buttons across the top, then one panel holding
+ * the icons and the media, which fills its side of the panel edge to edge.
+ */
+.text-and-media__header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--space-5);
+}
+
+.text-and-media__header .text-and-media__title,
+.text-and-media__header .button-group {
+	margin: 0;
+}
+
+.text-and-media--icon-grid .text-and-media__grid {
+	grid-template-columns: 1fr;
+	gap: 0;
+	align-items: stretch;
+	overflow: hidden;
+	border-radius: var(--radius-card);
+	background-color: color-mix(in srgb, var(--col-grey-300) 14%, var(--col-white));
+	text-align: start;
+}
+
+.text-and-media--icon-grid .text-and-media__content {
+	align-self: center;
+	padding: var(--space-5) var(--space-4);
+}
+
+.text-and-media--icon-grid .text-and-media__media {
+	max-width: none;
+	min-height: 0;
+}
+
+.text-and-media--icon-grid .video-facade,
+.text-and-media--icon-grid .text-and-media__image {
+	height: 100%;
+	border: 0;
+	border-radius: 0;
+	object-fit: cover;
+}
+
+.text-and-media__icons {
+	display: grid;
+	gap: var(--space-4) var(--space-5);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.text-and-media__icon {
+	display: grid;
+	place-items: center;
+	width: 3rem;
+	height: 3rem;
+	margin-bottom: var(--space-2);
+	border-radius: var(--radius-sm);
+	background-color: color-mix(in srgb, var(--col-teal-400) 12%, var(--col-white));
+}
+
+.text-and-media__icon img {
+	width: 1.75rem;
+	height: 1.75rem;
+	object-fit: contain;
+}
+
+.text-and-media__icon-title {
+	margin-bottom: var(--space-1);
+	font-size: var(--fs-h5);
+}
+
+.text-and-media__icon-title a {
+	color: var(--col-blue-400);
+	text-decoration: underline;
+}
+
+.text-and-media__icon-text {
+	margin: 0;
+	font-size: var(--fs-small);
+}
+
+@media (min-width: 480px) {
+	.text-and-media__icons {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (min-width: 992px) {
+	.text-and-media--icon-grid .text-and-media__grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.text-and-media--icon-grid.text-and-media--wide-text .text-and-media__grid {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+	.text-and-media--icon-grid.text-and-media--wide-text.text-and-media--media-left .text-and-media__grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+
+	.text-and-media--icon-grid.text-and-media--text-only .text-and-media__grid,
+	.text-and-media--icon-grid.text-and-media--stacked .text-and-media__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.text-and-media--icon-grid .text-and-media__content {
+		padding: var(--space-6);
+	}
+
+	/* Side by side, the icons set the panel's height and the media is cropped to fill it. */
+	.text-and-media--icon-grid:not(.text-and-media--stacked, .text-and-media--text-only) .text-and-media__media {
+		position: relative;
+	}
+
+	.text-and-media--icon-grid:not(.text-and-media--stacked, .text-and-media--text-only) :is(.video-facade, .text-and-media__image) {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+	}
+}
+
 /* --- src/blocks/timeline.css --- */
 /*
  * Timeline. A vertical line with colour-filled cards alternating left and right

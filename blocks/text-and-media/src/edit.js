@@ -6,6 +6,7 @@ import CtaButtonsField from '../../_shared/CtaButtonsField';
 import SiteUrlInput from '../../_shared/SiteUrlInput';
 import useMediaUrl from '../../_shared/useMediaUrl';
 import RichField from '../../_shared/RichField';
+import RepeaterField from '../../_shared/RepeaterField';
 import useRowMotion from '../../_shared/useRowMotion';
 
 function ImageField( { label, help, id, url, alt, onSelect, onRemove } ) {
@@ -38,6 +39,7 @@ function ImageField( { label, help, id, url, alt, onSelect, onRemove } ) {
 }
 
 const EMPTY_ITEM = { text: '' };
+const EMPTY_GRID_ITEM = { icon: 0, title: '', text: '', link: '' };
 
 function TickListField( { value, onChange } ) {
 	const rows = value || [];
@@ -112,6 +114,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		split,
 		belowMedia,
 		transcript,
+		layout,
+		gridItems,
 	} = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-peoplesafe2027-editor-block' } );
 	const imagePreview = useMediaUrl( imageId, imageUrl );
@@ -126,6 +130,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<EditorBlockShell blockProps={ blockProps } clientId={ clientId } title="Text and media" textDomain="cb-peoplesafe2027">
+			<SelectControl
+				label={ __( 'Layout', 'cb-peoplesafe2027' ) }
+				value={ layout }
+				options={ [
+					{ label: __( 'Text beside media', 'cb-peoplesafe2027' ), value: 'standard' },
+					{ label: __( 'Icon grid beside media', 'cb-peoplesafe2027' ), value: 'icon-grid' },
+				] }
+				onChange={ ( value ) => setAttributes( { layout: value } ) }
+				help={ __( 'Icon grid: the title and buttons run across the top, with a panel of icons and media below.', 'cb-peoplesafe2027' ) }
+			/>
 			<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
 				<div style={ { flex: '1 1 0%' } }>
 					<TextControl
@@ -150,6 +164,21 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				</p>
 			</div>
 			<CtaButtonsField value={ buttons } onChange={ ( rows ) => setAttributes( { buttons: rows } ) } />
+			{ 'icon-grid' === layout && (
+				<RepeaterField
+					label={ __( 'Icon grid', 'cb-peoplesafe2027' ) }
+					value={ gridItems }
+					onChange={ ( rows ) => setAttributes( { gridItems: rows } ) }
+					layout="column"
+					emptyRow={ EMPTY_GRID_ITEM }
+					fields={ [
+						{ name: 'icon', label: __( 'Icon', 'cb-peoplesafe2027' ), type: 'image' },
+						{ name: 'title', label: __( 'Title', 'cb-peoplesafe2027' ), type: 'text' },
+						{ name: 'text', label: __( 'Text', 'cb-peoplesafe2027' ), type: 'textarea' },
+						{ name: 'link', label: __( 'Link (optional)', 'cb-peoplesafe2027' ), type: 'text', help: __( 'Links the title, e.g. /uk/lone-workers/man-down-alarm/', 'cb-peoplesafe2027' ) },
+					] }
+				/>
+			) }
 			<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
 				<div style={ { flex: '1 1 0%' } }>
 					<SelectControl

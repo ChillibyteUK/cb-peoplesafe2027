@@ -31,6 +31,17 @@ if ( 'list' === $cb_media_type && ! empty( $attributes['listItems'] ) ) {
 	}
 }
 
+$cb_is_grid = isset( $attributes['layout'] ) && 'icon-grid' === $attributes['layout'];
+$cb_grid    = array();
+
+if ( $cb_is_grid && ! empty( $attributes['gridItems'] ) ) {
+	foreach ( (array) $attributes['gridItems'] as $cb_item ) {
+		if ( ! empty( $cb_item['title'] ) || ! empty( $cb_item['text'] ) ) {
+			$cb_grid[] = $cb_item;
+		}
+	}
+}
+
 $cb_has_media = ( 'image' === $cb_media_type && $cb_image_id ) || $cb_video || $cb_list;
 
 // WordPress passes the rendered inner blocks in as $content.
@@ -56,23 +67,64 @@ $cb_classes  = 'text-and-media';
 $cb_classes .= $cb_stacked ? ' text-and-media--stacked' : ' text-and-media--media-' . ( $cb_media_left ? 'left' : 'right' );
 $cb_classes .= ' text-and-media--' . ( 'wide-text' === $cb_split ? 'wide-text' : 'half' );
 $cb_classes .= $cb_has_media ? '' : ' text-and-media--text-only';
+$cb_classes .= $cb_is_grid ? ' text-and-media--icon-grid' : '';
 
 $cb_wrapper_attributes = get_block_wrapper_attributes( array( 'class' => $cb_classes ) );
 ?>
 <section <?php echo $cb_wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() already escapes. ?>>
 	<div class="container">
+		<?php if ( $cb_is_grid && ( $cb_pre_title || $cb_heading || $cb_buttons ) ) { ?>
+			<div class="text-and-media__header" data-animate="fade-up">
+				<div>
+					<?php if ( $cb_pre_title ) { ?>
+						<div class="text-and-media__pretitle"><?php echo esc_html( $cb_pre_title ); ?></div>
+					<?php } ?>
+					<?php if ( $cb_heading ) { ?>
+						<h2 class="text-and-media__title"><?php echo esc_html( $cb_heading ); ?></h2>
+					<?php } ?>
+				</div>
+				<?php cb_peoplesafe2027_cta_buttons( $cb_buttons ); ?>
+			</div>
+		<?php } ?>
 		<div class="text-and-media__grid">
 			<div class="text-and-media__content" data-animate="<?php echo esc_attr( $cb_text_anim ); ?>">
-				<?php if ( $cb_pre_title ) { ?>
+				<?php if ( ! $cb_is_grid && $cb_pre_title ) { ?>
 					<div class="text-and-media__pretitle"><?php echo esc_html( $cb_pre_title ); ?></div>
 				<?php } ?>
-				<?php if ( $cb_heading ) { ?>
+				<?php if ( ! $cb_is_grid && $cb_heading ) { ?>
 					<h2 class="text-and-media__title"><?php echo esc_html( $cb_heading ); ?></h2>
 				<?php } ?>
-				<?php if ( trim( $cb_text ) ) { ?>
+				<?php if ( trim( wp_strip_all_tags( $cb_text ) ) ) { ?>
 					<div class="text-and-media__text"><?php echo $cb_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inner blocks, already rendered and escaped. ?></div>
 				<?php } ?>
-				<?php cb_peoplesafe2027_cta_buttons( $cb_buttons ); ?>
+				<?php if ( $cb_grid ) { ?>
+					<ul class="text-and-media__icons">
+						<?php foreach ( $cb_grid as $cb_item ) { ?>
+							<li class="text-and-media__icon-item">
+								<?php if ( ! empty( $cb_item['icon'] ) ) { ?>
+									<span class="text-and-media__icon"><?php echo wp_get_attachment_image( (int) $cb_item['icon'], 'thumbnail', false, array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<?php } ?>
+								<?php if ( ! empty( $cb_item['title'] ) ) { ?>
+									<h3 class="text-and-media__icon-title">
+										<?php if ( ! empty( $cb_item['link'] ) ) { ?>
+											<a href="<?php echo esc_url( $cb_item['link'] ); ?>"><?php echo esc_html( $cb_item['title'] ); ?></a>
+										<?php } else { ?>
+											<?php echo esc_html( $cb_item['title'] ); ?>
+										<?php } ?>
+									</h3>
+								<?php } ?>
+								<?php if ( ! empty( $cb_item['text'] ) ) { ?>
+									<p class="text-and-media__icon-text"><?php echo esc_html( $cb_item['text'] ); ?></p>
+								<?php } ?>
+							</li>
+						<?php } ?>
+					</ul>
+				<?php } ?>
+				<?php
+				if ( ! $cb_is_grid ) {
+					cb_peoplesafe2027_cta_buttons( $cb_buttons );
+				}
+				?>
 			</div>
 			<?php if ( $cb_has_media ) { ?>
 				<div class="text-and-media__media" data-animate="<?php echo esc_attr( $cb_media_anim ); ?>">
