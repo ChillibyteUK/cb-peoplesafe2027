@@ -13,6 +13,7 @@
 		"content": { "type": "string", "default": "" },
 		"buttons": { "type": "array", "default": [] },
 		"slides": { "type": "array", "default": [] },
+		"slideDuration": { "type": "number", "default": 7000 },
 		"mobileImageId": { "type": "number", "default": 0 },
 		"mobileImageUrl": { "type": "string", "default": "" },
 		"mobileImageAlt": { "type": "string", "default": "" }

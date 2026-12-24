@@ -25,7 +25,7 @@ const TONES = [
 ];
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { title, wordOne, wordTwo, content, buttons, slides, mobileImageUrl } = attributes;
+	const { title, wordOne, wordTwo, content, buttons, slides, slideDuration, mobileImageUrl } = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-peoplesafe2027-editor-block' } );
 	const rows = slides || [];
 
@@ -84,6 +84,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				onChange={ ( value ) => setAttributes( { content: value } ) }
 			/>
 			<CtaButtonsField value={ buttons } onChange={ ( rows2 ) => setAttributes( { buttons: rows2 } ) } />
+			<TextControl
+				type="number"
+				min={ 1000 }
+				step={ 500 }
+				label={ __( 'Slide duration (ms)', 'cb-peoplesafe2027' ) }
+				value={ slideDuration ?? '' }
+				onChange={ ( value ) => setAttributes( { slideDuration: '' === value ? undefined : parseInt( value, 10 ) } ) }
+				help={ __( 'How long every slide shows, in milliseconds (7000 is 7 seconds). Anything under 1000 uses 7000.', 'cb-peoplesafe2027' ) }
+			/>
 			<div className="cb-peoplesafe2027-faq-rows">
 				<label className="cb-peoplesafe2027-editor-field__label">{ __( 'Slides (up to 5)', 'cb-peoplesafe2027' ) }</label>
 				<p className="cb-peoplesafe2027-editor-field__help">

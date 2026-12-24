@@ -878,11 +878,13 @@
 	 * hidden and while the hero is off screen. With reduced motion nothing moves:
 	 * the first photo stays and the button stays hidden. Each slide's event cards pop up by CSS when the slide
 	 * gets .is-active.
+	 * A slide's video starts from the beginning each time the slide comes round, and
+	 * data-interval on the root (ms) sets how long each slide shows.
 	 *
 	 * Markup: [data-home-hero] > .home-hero__slides > .home-hero__slide (per photo)
 	 *         and button[data-home-hero-pause] with data-label-pause / data-label-play.
 	 */
-	const INTERVAL = 7000;
+	const DEFAULT_INTERVAL = 7000;
 
 	/**
 	 * Fades each Vimeo background video in once it is actually playing, so the
@@ -944,6 +946,7 @@
 	      return;
 	    }
 	    const label = button.querySelector('.visually-hidden');
+	    const interval = Number(root.dataset.interval) || DEFAULT_INTERVAL;
 	    let index = 0;
 	    let timer = null;
 	    let paused = false;
@@ -955,12 +958,19 @@
 	      index = next;
 	      slides[index].classList.add('is-active');
 	      slides[index].removeAttribute('aria-hidden');
+
+	      // Back to the start before it plays. A video that has not loaded yet starts there anyway.
+	      const frame = slides[index].querySelector('.home-hero__video');
+	      if (frame) {
+	        command(frame, 'setCurrentTime', 0);
+	      }
 	      sync();
 	    }
-	    const command = (frame, method) => {
+	    const command = (frame, method, value) => {
 	      if (frame.src) {
 	        frame.contentWindow.postMessage(JSON.stringify({
-	          method
+	          method,
+	          value
 	        }), 'https://player.vimeo.com');
 	      }
 	    };
@@ -985,7 +995,7 @@
 	      window.clearInterval(timer);
 	      timer = null;
 	      if (!paused && !held && inView && !document.hidden) {
-	        timer = window.setInterval(() => show((index + 1) % slides.length), INTERVAL);
+	        timer = window.setInterval(() => show((index + 1) % slides.length), interval);
 	      }
 	    }
 	    sync();

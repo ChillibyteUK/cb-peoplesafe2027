@@ -88,10 +88,15 @@ if ( ! $cb_slides && $cb_mobile_id ) {
 	);
 }
 
+// How long each slide shows, in milliseconds: one figure for all of them. Under a second falls back to the default.
+$cb_duration = isset( $attributes['slideDuration'] ) ? (int) $attributes['slideDuration'] : 7000;
+$cb_duration = $cb_duration >= 1000 ? $cb_duration : 7000;
+
 $cb_wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'          => 'home-hero',
 		'data-home-hero' => '',
+		'data-interval'  => (string) $cb_duration,
 	)
 );
 ?>
